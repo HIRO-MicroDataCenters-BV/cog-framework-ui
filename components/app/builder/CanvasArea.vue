@@ -839,27 +839,29 @@ const onDrop = (event: DragEvent) => {
       counter++;
     }
 
-    // Initialize inputs array with default values from input_path
-    const inputs = (component.input_path || []).map(
-      (inputDef: ComponentPath) => {
-        const defaultValue =
-          inputDef.default !== undefined && inputDef.default !== null
-            ? String(inputDef.default)
-            : '';
+    // Inputs the platform fills in never reach the canvas
+    const inputPath = userInputs<ComponentPath>(component.input_path);
 
-        return {
-          destination: inputDef.name,
-          value_source_type: 'constant',
-          source: defaultValue,
-        };
-      },
-    );
+    // Initialize inputs array with default values from input_path
+    const inputs = inputPath.map((inputDef: ComponentPath) => {
+      const defaultValue =
+        inputDef.default !== undefined && inputDef.default !== null
+          ? String(inputDef.default)
+          : '';
+
+      return {
+        destination: inputDef.name,
+        value_source_type: 'constant',
+        source: defaultValue,
+      };
+    });
 
     // Create a DEEP copy of component with initialized inputs
     // IMPORTANT: Use JSON.parse(JSON.stringify()) to prevent data sharing between instances
     const componentWithInputs = JSON.parse(
       JSON.stringify({
         ...component,
+        input_path: inputPath,
         inputs: inputs,
       }),
     );
